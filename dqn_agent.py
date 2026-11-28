@@ -14,7 +14,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 import torch.optim as optim
 
-from common import run_episode
+from common import evaluate_over_starts
 
 
 class DQNetwork(nn.Module):
@@ -198,7 +198,7 @@ def train_agent(AgentClass, env, episodes=20, explore_fraction=0.5, val_env=None
         history["loss"].append(float(np.mean(losses)) if losses else 0.0)
         history["epsilon"].append(agent.epsilon)
         if val_env is not None:
-            metrics, _ = run_episode(agent, val_env)
+            metrics, _ = evaluate_over_starts(agent, val_env)
             history["val_return"].append(metrics["portfolio_return"])
             history["val_excess"].append(metrics["excess_return"])
             history["val_trades"].append(metrics["n_trades"])

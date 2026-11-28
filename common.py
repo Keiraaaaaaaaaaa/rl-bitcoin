@@ -241,12 +241,19 @@ class BuyAndHoldAgent:
 # ---------------------------------------------------------------------------
 # 5. Evaluation
 # ---------------------------------------------------------------------------
-def run_episode(agent, env):
+def run_episode(agent, env, initial_position=None):
     """Play one full episode with `agent.choose_action_eval` and return its metrics.
 
+    `initial_position`: the position held before the first hour. None = random,
+    as in the instructions' environment.
     Returns (metrics dict, portfolio value per hour as a pd.Series).
     """
-    obs, info = env.reset()
+    if initial_position is not None:
+        env.unwrapped.initial_position = initial_position
+    try:
+        obs, info = env.reset()
+    finally:
+        env.unwrapped.initial_position = "random"
     done = truncated = False
     total_reward = 0.0
     while not (done or truncated):
@@ -271,19 +278,35 @@ def run_episode(agent, env):
     return metrics, curve
 
 
+def evaluate_over_starts(agent, env):
+    """Play one episode from EACH possible initial position and average the results.
+
+    Why: the agent sees its current position in its state, and the environment
+    starts from a random position. With a single episode, the same agent scored
+    -3.9% or +6.9% on validation depending on that random start (step 2). Averaging
+    over all starts removes this noise, so differences between experiments come
+    from the agents, not from the draw.
+    Returns (mean metrics dict, mean portfolio curve).
+    """
+    results = [run_episode(agent, env, initial_position=p) for p in env.unwrapped.positions]
+    metrics = pd.DataFrame([m for m, _ in results]).mean().to_dict()
+    curve = pd.concat([c for _, c in results], axis=1).mean(axis=1).rename("portfolio value")
+    return metrics, curve
+
+
 def evaluate_seeds(make_agent, env, seeds=SEEDS):
-    """Run `make_agent(seed)` for each seed and play one episode with it.
+    """Run `make_agent(seed)` for each seed and evaluate it from every initial position.
 
     `make_agent(seed)` must return a ready agent: for the reference agents it just
     builds one; for a learning agent it trains one with that seed.
-    Returns (one row of metrics per seed, {seed: portfolio curve}).
+    Returns (one row of metrics per seed, {seed: mean portfolio curve}).
     """
     rows, curves = [], {}
     for seed in seeds:
         set_seed(seed)
         agent = make_agent(seed)
-        set_seed(seed)  # same random initial position in the episode, whatever training did
-        metrics, curves[seed] = run_episode(agent, env)
+        set_seed(seed)  # the random agent's draws do not depend on what training did
+        metrics, curves[seed] = evaluate_over_starts(agent, env)
         rows.append({"seed": seed, **metrics})
     return pd.DataFrame(rows).set_index("seed"), curves
 

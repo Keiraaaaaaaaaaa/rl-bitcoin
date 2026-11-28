@@ -21,7 +21,7 @@ Then open the notebooks with the `.venv312` kernel. The first run of `load_data(
 | --- | --- | --- |
 | `Project_Instruction_New_Class.ipynb` | — | Instructions and provided code |
 | `common.py` | A + B | Shared code: data and periods, `make_env`, reference agents, evaluation on 3 seeds, results log, plots, official `evaluate_agent` |
-| `A_agent.ipynb` | A | Step 1 setup and step 2 baseline (done), agent experiments |
+| `A_agent.ipynb` | A | Steps 1 to 4 (done): setup, baseline, analysis, agent experiments, hand-over to B. Runs in about 30 minutes |
 | `dqn_agent.py` | A | DQN and Double DQN from TD3, adapted to trading (`train_agent`, `choose_action_eval`) |
 | `B_data_reward.ipynb` | B | Data and reward experiments, final agent |
 | `results/experiments.csv` | A + B | One line per experiment (validation, mean and std over 3 seeds), written by `log_result` |
@@ -35,13 +35,20 @@ Then open the notebooks with the `.venv312` kernel. The first run of `load_data(
 | `train_full` | 2025-08-17 → 2026-08-17 | retraining the final agent |
 | `evaluation` | 2026-08-17 → 2026-09-17 | once, for the submitted CSV |
 
-## Reference results (validation, 3 seeds)
+## Results so far (validation, 3 seeds)
+
+Each agent is evaluated from all 5 starting positions and averaged: with a single random start, the same agent's score changed by several points depending on the draw.
 
 | Agent | Portfolio return | Excess return vs BTC | Max drawdown | Trades |
 | --- | --- | --- | --- | --- |
 | Buy & hold | -4.3% | 0.0% | 11.8% | 1 |
-| Random | -2.6% ± 6.5% | +1.7% ± 6.5% | 13.1% | ~1,175 |
-| Baseline Double DQN (A0) | +1.4% ± 19.8% | +5.7% ± 19.8% | 14.6% | ~556 |
+| Random | -17.4% ± 3.4% | -13.2% ± 3.4% | 23.6% | ~1,174 |
+| A0 baseline: Double DQN, TD3 settings | -9.3% | -5.0% ± 6.5% | 17.8% | ~413 |
+| A1 plain DQN | -12.7% | -8.5% ± 9.4% | 22.2% | ~766 |
+| **A2 Double DQN, gamma 0.9 (new reference)** | **-5.8%** | **-1.5% ± 2.6%** | **11.8%** | **~208** |
+| A3 target network copied every 2,000 updates | -10.0% | -5.7% ± 8.7% | 17.1% | ~605 |
+
+No agent beats buy & hold yet. B starts from A2: see "Hand-over to B" at the end of `A_agent.ipynb`.
 
 ## Rules
 
