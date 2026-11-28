@@ -21,3 +21,4 @@ TD/
 data/
 eval/render_logs/
 *.pth
+models/

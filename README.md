@@ -21,7 +21,8 @@ Then open the notebooks with the `.venv312` kernel. The first run of `load_data(
 | --- | --- | --- |
 | `Project_Instruction_New_Class.ipynb` | — | Instructions and provided code |
 | `common.py` | A + B | Shared code: data and periods, `make_env`, reference agents, evaluation on 3 seeds, results log, plots, official `evaluate_agent` |
-| `A_agent.ipynb` | A | Step 1 setup (done), baseline and agent experiments |
+| `A_agent.ipynb` | A | Step 1 setup and step 2 baseline (done), agent experiments |
+| `dqn_agent.py` | A | DQN and Double DQN from TD3, adapted to trading (`train_agent`, `choose_action_eval`) |
 | `B_data_reward.ipynb` | B | Data and reward experiments, final agent |
 | `results/experiments.csv` | A + B | One line per experiment (validation, mean and std over 3 seeds), written by `log_result` |
 
@@ -40,6 +41,7 @@ Then open the notebooks with the `.venv312` kernel. The first run of `load_data(
 | --- | --- | --- | --- | --- |
 | Buy & hold | -4.3% | 0.0% | 11.8% | 1 |
 | Random | -2.6% ± 6.5% | +1.7% ± 6.5% | 13.1% | ~1,175 |
+| Baseline Double DQN (A0) | +1.4% ± 19.8% | +5.7% ± 19.8% | 14.6% | ~556 |
 
 ## Rules
 
