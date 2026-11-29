@@ -23,6 +23,7 @@ Then open the notebooks with the `.venv312` kernel. The first run of `load_data(
 | `common.py` | A + B | Shared code: data and periods, `make_env`, reference agents, evaluation on 3 seeds, results log, plots, official `evaluate_agent` |
 | `A_agent.ipynb` | A | Steps 1 to 4 (done): setup, baseline, analysis, agent experiments, hand-over to B. Runs in about 30 minutes |
 | `dqn_agent.py` | A | DQN and Double DQN from TD3, adapted to trading (`train_agent`, `choose_action_eval`) |
+| `B_BRIEF.md` | B | B's brief: rules, what A found, the shared code, B's experiments and the final agent step by step |
 | `B_data_reward.ipynb` | B | Data and reward experiments, final agent |
 | `results/experiments.csv` | A + B | One line per experiment (validation, mean and std over 3 seeds), written by `log_result` |
 
