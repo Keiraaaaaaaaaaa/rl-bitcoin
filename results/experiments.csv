@@ -5,3 +5,6 @@ date,experiment,owner,change,period,n_seeds,portfolio_return_mean,portfolio_retu
 2026-11-29 00:48,A1-dqn,A,Plain DQN instead of Double DQN,validation,3,-0.1275,0.0942,-0.0848,0.0942,0.2221,0.0393,765.8,509.2677
 2026-11-29 00:52,A2-gamma-0.9,A,Discount factor gamma 0.99 -> 0.9,validation,3,-0.0578,0.0257,-0.0152,0.0257,0.1182,0.0063,207.7333,178.3043
 2026-11-29 00:55,A3-target-2000,A,"Target network copied every 2,000 updates instead of 250",validation,3,-0.0999,0.0872,-0.0573,0.0872,0.1709,0.0962,605.4,740.8307
+2026-11-30 00:03,B0-reference-A2,B,"A2 settings, rerun by B",validation,3,-0.0557,0.0231,-0.0131,0.0231,0.1181,0.0062,207.0,179.3406
+2026-11-30 00:10,B1-reward-x100,B,Reward multiplied by 100,validation,3,-0.0488,0.0548,-0.0062,0.0548,0.1741,0.0331,376.8,611.5329
+2026-11-30 00:17,B2-normalised-features,B,Standardised base features; fit on training dates only,validation,3,-0.0313,0.308,0.0114,0.308,0.2134,0.1061,910.2667,158.987
