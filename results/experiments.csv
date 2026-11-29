@@ -5,3 +5,9 @@ date,experiment,owner,change,period,n_seeds,portfolio_return_mean,portfolio_retu
 2026-11-29 00:48,A1-dqn,A,Plain DQN instead of Double DQN,validation,3,-0.1275,0.0942,-0.0848,0.0942,0.2221,0.0393,765.8,509.2677
 2026-11-29 00:52,A2-gamma-0.9,A,Discount factor gamma 0.99 -> 0.9,validation,3,-0.0578,0.0257,-0.0152,0.0257,0.1182,0.0063,207.7333,178.3043
 2026-11-29 00:55,A3-target-2000,A,"Target network copied every 2,000 updates instead of 250",validation,3,-0.0999,0.0872,-0.0573,0.0872,0.1709,0.0962,605.4,740.8307
+2026-11-30 00:25,B0-reference-A2,B,"A2 settings, rerun by B",validation,3,-0.0578,0.0257,-0.0152,0.0257,0.1182,0.0063,207.7333,178.3043
+2026-11-30 00:29,B1-reward-x100,B,Reward multiplied by 100,validation,3,-0.08,0.1004,-0.0374,0.1004,0.1829,0.0458,483.1333,795.64
+2026-11-30 00:33,B2-normalised-features,B,Standardised base features; fit on training dates only,validation,3,-0.0792,0.3413,-0.0366,0.3413,0.2466,0.1315,842.1333,100.3469
+2026-11-30 00:37,B3-long-window-features,B,Add 6h/24h/72h returns and 24h volatility; normalise on training dates,validation,3,0.0009,0.0709,0.0436,0.0709,0.161,0.0314,907.0667,82.0527
+2026-11-30 00:41,B4-trade-penalty,B,Penalise absolute position changes by 0.0002,validation,3,-0.0431,0.0392,-0.0005,0.0392,0.0822,0.0407,112.6667,91.5498
+2026-11-30 00:41,B5-ensemble,B,Mean Q-values of B4-trade-penalty seeds,validation,1,-0.0234,0.0,0.0192,0.0,0.0375,0.0,22.8,0.0
