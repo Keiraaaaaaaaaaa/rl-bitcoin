@@ -13,12 +13,13 @@ source .venv312/bin/activate
 pip install -r requirements.txt
 ```
 
-Then open the notebooks with the `.venv312` kernel. The first run of `load_data()` downloads the data from Binance (about 40 s) and caches it in `data/`.
+Then open the notebooks with the `.venv312` kernel. **Start with `00_overview.ipynb`**: the whole project on one page, read from the logged results (runs in seconds, no training). The first run of `load_data()` downloads the data from Binance (about 40 s) and caches it in `data/`.
 
 ## Files
 
 | File | Owner | Content |
 | --- | --- | --- |
+| `00_overview.ipynb` | A + B | Summary: task, algorithm choice, market per period, baseline diagnosis, all experiments, official result, lessons |
 | `Project_Instruction_New_Class.ipynb` | — | Instructions and provided code |
 | `common.py` | A + B | Shared code: data and periods, `make_env`, reference agents, evaluation on 3 seeds, results log, plots, official `evaluate_agent` |
 | `A_agent.ipynb` | A | Steps 1 to 4 (done): setup, baseline, analysis, agent experiments, hand-over to B. Runs in about 30 minutes |
@@ -36,7 +37,7 @@ Then open the notebooks with the `.venv312` kernel. The first run of `load_data(
 | `train_full` | 2025-08-17 → 2026-08-17 | retraining the final agent |
 | `evaluation` | 2026-08-17 → 2026-09-17 | once, for the submitted CSV |
 
-## Results so far (validation, 3 seeds)
+## Results (validation, 3 seeds)
 
 Each agent is evaluated from all 5 starting positions and averaged: with a single random start, the same agent's score changed by several points depending on the draw.
 
