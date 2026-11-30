@@ -25,7 +25,7 @@ Then open the notebooks with the `.venv312` kernel. **Start with `00_overview.ip
 | `A_agent.ipynb` | A | Steps 1 to 4 (done): setup, baseline, analysis, agent experiments, hand-over to B. Runs in about 30 minutes |
 | `dqn_agent.py` | A | DQN and Double DQN from TD3, adapted to trading (`train_agent`, `choose_action_eval`) |
 | `B_BRIEF.md` | B | B's brief: rules, what A found, the shared code, B's experiments and the final agent step by step |
-| `B_data_reward.ipynb` | B | Data and reward experiments, final agent |
+| `B_data_reward.ipynb` | B | Data and reward experiments B0-B6, final agent |
 | `results/experiments.csv` | A + B | One line per experiment (validation, mean and std over 3 seeds), written by `log_result` |
 
 ## Periods
@@ -50,7 +50,7 @@ Each agent is evaluated from all 5 starting positions and averaged: with a singl
 | **A2 Double DQN, gamma 0.9 (new reference)** | **-5.8%** | **-1.5% ± 2.6%** | **11.8%** | **~208** |
 | A3 target network copied every 2,000 updates | -10.0% | -5.7% ± 8.7% | 17.1% | ~605 |
 
-B's experiments (`B_data_reward.ipynb`): B3 (6h/24h/72h returns and volatility) has the best mean (+4.4% ± 7.1%) but trades too much; B4 (trade penalty) was promoted (-0.0% ± 3.9%, 113 trades, 8.2% drawdown); the ensemble of B4's 3 seeds gives +1.9% with 23 trades.
+B's experiments (`B_data_reward.ipynb`): B3 (6h/24h/72h returns and volatility) has the best mean (+4.4% ± 7.1%) but trades too much; B4 (trade penalty) was promoted (-0.0% ± 3.9%, 113 trades, 8.2% drawdown); the ensemble of B4's 3 seeds gives +1.9% with 23 trades. B6 combined B3's features with B4's penalty, but failed the promotion checks (-19.7% ± 6.7%, 853 trades, 32.1% drawdown).
 
 ## Official evaluation (17 Aug – 17 Sep 2026, run once)
 

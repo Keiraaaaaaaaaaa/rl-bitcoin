@@ -11,3 +11,4 @@ date,experiment,owner,change,period,n_seeds,portfolio_return_mean,portfolio_retu
 2026-11-30 08:50,B3-long-window-features,B,Add 6h/24h/72h returns and 24h volatility; normalise on training dates,validation,3,0.0009,0.0709,0.0436,0.0709,0.161,0.0314,907.0667,82.0527
 2026-11-30 08:54,B4-trade-penalty,B,Penalise absolute position changes by 0.0002,validation,3,-0.0431,0.0392,-0.0005,0.0392,0.0822,0.0407,112.6667,91.5498
 2026-11-30 08:54,B5-ensemble,B,Mean Q-values of B4-trade-penalty seeds,validation,1,-0.0234,0.0,0.0192,0.0,0.0375,0.0,22.8,0.0
+2026-11-30 22:05,B6-long-features-plus-trade-penalty,B,B3 long-window features + B4 position-change penalty,validation,3,-0.2393,0.0667,-0.1967,0.0667,0.3214,0.0061,853.0,37.8063
