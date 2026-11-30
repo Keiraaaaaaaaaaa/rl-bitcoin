@@ -49,7 +49,11 @@ Each agent is evaluated from all 5 starting positions and averaged: with a singl
 | **A2 Double DQN, gamma 0.9 (new reference)** | **-5.8%** | **-1.5% ± 2.6%** | **11.8%** | **~208** |
 | A3 target network copied every 2,000 updates | -10.0% | -5.7% ± 8.7% | 17.1% | ~605 |
 
-No agent beats buy & hold yet. B starts from A2: see "Hand-over to B" at the end of `A_agent.ipynb`.
+B's experiments (`B_data_reward.ipynb`): B3 (6h/24h/72h returns and volatility) has the best mean (+4.4% ± 7.1%) but trades too much; B4 (trade penalty) was promoted (-0.0% ± 3.9%, 113 trades, 8.2% drawdown); the ensemble of B4's 3 seeds gives +1.9% with 23 trades.
+
+## Official evaluation (17 Aug – 17 Sep 2026, run once)
+
+Final agent: ensemble of 3 Double DQN networks with B4's settings, retrained on `train_full`. Result in `eval/evaluation_results.csv`: **-14.9%** while BTC rose **+21.1%** (excess **-36.0 points**). The agent stayed short 97.6% of the time: it learned the bearish trend of its training year, and the flat validation months could not reveal that bias. See the last section of `B_data_reward.ipynb`.
 
 ## Rules
 
