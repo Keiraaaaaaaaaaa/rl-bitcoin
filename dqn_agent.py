@@ -1,6 +1,6 @@
-"""DQN and Double DQN agents, taken from the TD3 solution and adapted to trading.
+"""DQN and Double DQN agents, adapted to trading.
 
-Every difference with TD3 is marked "CHANGE vs TD3", so we can explain each one.
+Every adaptation to trading is marked "CHANGE", so we can explain each one.
 Owner: A. B imports `DoubleDQNAgent` and `train_agent` for the final agent.
 """
 
@@ -18,7 +18,7 @@ from common import evaluate_over_starts
 
 
 class DQNetwork(nn.Module):
-    """Q-network from TD3: state -> one Q-value per action (2 hidden layers)."""
+    """Q-network: state -> one Q-value per action (2 hidden layers)."""
 
     def __init__(self, state_size, n_actions, hidden_size=64):
         super().__init__()
@@ -33,7 +33,7 @@ class DQNetwork(nn.Module):
 
 
 class DQNAgent:
-    """DQN with a target network and experience replay (TD3, session 2)."""
+    """DQN with a target network and experience replay."""
 
     def __init__(self, state_size, n_actions, lr=0.0001, gamma=0.99, epsilon=1.0, epsilon_decay=0.99,
                  epsilon_min=0.01, batch_size=64, target_update_freq=250, replay_buffer_size=50000,
@@ -48,7 +48,7 @@ class DQNAgent:
         self.state_size = state_size
         self.n_actions = n_actions
 
-        # CHANGE vs TD3: always CPU. The network is tiny, so a GPU would not be faster.
+        # CHANGE: always CPU. The network is tiny, so a GPU would not be faster.
         self.device = torch.device("cpu")
 
         self.q_network = DQNetwork(state_size, n_actions, hidden_size).to(self.device)
@@ -65,10 +65,7 @@ class DQNAgent:
         return self.choose_action_eval(state)
 
     def choose_action_eval(self, state):
-        """Greedy action (no exploration), required by the instructions' `evaluate_agent`.
-
-        CHANGE vs TD3: this method replaces the greedy part of TD3's test_agent.
-        """
+        """Greedy action (no exploration), required by the instructions' `evaluate_agent`."""
         state_tensor = torch.tensor(state, dtype=torch.float32, device=self.device).unsqueeze(0)
         with torch.no_grad():
             q_values = self.q_network(state_tensor)
@@ -80,9 +77,9 @@ class DQNAgent:
     def sample_experiences(self):
         """Random mini-batch from the replay buffer.
 
-        CHANGE vs TD3: TD3 copied the whole buffer into a list at every step
-        (random.sample(list(buffer), ...)). We have ~7,300 steps per episode instead of
-        a few hundred, so we pick random indices instead: same result, much faster.
+        CHANGE: random indices instead of random.sample(list(buffer), ...), which copies
+        the whole buffer at every step. With ~7,300 steps per episode this is much
+        faster, for the same uniform sampling.
         """
         indices = np.random.randint(len(self.replay_buffer), size=self.batch_size)
         batch = [self.replay_buffer[i] for i in indices]
@@ -104,7 +101,7 @@ class DQNAgent:
             return reward_tensor + (1.0 - done_tensor) * self.gamma * max_next_q
 
     def train_step(self):
-        """One update from the replay buffer (same steps as TD3's train_step)."""
+        """One update from the replay buffer."""
         if len(self.replay_buffer) < self.batch_size:
             return None
         state_tensor, action_tensor, reward_tensor, next_state_tensor, done_tensor = self._tensors()
@@ -140,7 +137,7 @@ class DQNAgent:
 
 
 class DoubleDQNAgent(DQNAgent):
-    """Double DQN (TD3): only the target changes.
+    """Double DQN: only the target changes.
 
     DQN overestimates Q-values: taking the max over noisy estimates favours the ones
     with positive noise. Double DQN separates the two jobs:
@@ -156,14 +153,13 @@ class DoubleDQNAgent(DQNAgent):
 
 
 def train_agent(AgentClass, env, episodes=20, explore_fraction=0.5, val_env=None, verbose=True, **agent_kwargs):
-    """Train an agent on `env` (same loop as TD3's train_agent).
+    """Train an agent on `env`.
 
-    CHANGE vs TD3 (exploration): TD3 lowered epsilon once per episode, over 1,000 short
-    CartPole episodes. Here one episode is a whole period (~7,300 hours) and we only
-    run a few, so epsilon decreases at every step instead: from 1 to `epsilon_min`
+    CHANGE (exploration): one episode is a whole period (~7,300 hours) and we only
+    run a few, so epsilon decreases at every step rather than once per episode: from 1 to `epsilon_min`
     over the first `explore_fraction` of all training steps, then stays there.
 
-    CHANGE vs TD3 (monitoring): if `val_env` is given, the greedy agent is run on the
+    CHANGE (monitoring): if `val_env` is given, the greedy agent is run on the
     validation period after each episode. It shows whether the agent improves on
     data it does not train on, or only learns the training period by heart.
 

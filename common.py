@@ -48,11 +48,11 @@ DOWNLOAD_START = TRAIN_START - pd.Timedelta(days=7)  # 7 extra days so rolling f
 POSITIONS = [-1, 0, 0.5, 1, 2]        # short, out, half long, long, 2x leverage (instructions' default)
 TRADING_FEES = 0.01 / 100             # 0.01% per trade (Binance fees)
 BORROW_INTEREST_RATE = 0.0003 / 100   # 0.0003% per hour when borrowing (short or leverage)
-SEEDS = [23, 24, 25]                  # same seeds as in TD3
+SEEDS = [23, 24, 25]                  # 3 seeds for every experiment
 
 
 def set_seed(seed):
-    """Make a run reproducible (same idea as in TD3).
+    """Make a run reproducible.
 
     The trading environment draws its random initial position with NumPy's
     global generator, so seeding NumPy also fixes the environment.
@@ -375,7 +375,7 @@ def plot_curves(curves_by_label, title):
 
 
 def plot_training(rewards, losses=None, window=10):
-    """Training curves, as in the TDs: reward per episode (+ moving average) and loss."""
+    """Training curves: reward per episode (+ moving average) and loss."""
     n = 2 if losses is not None else 1
     fig, axes = plt.subplots(1, n, figsize=(6 * n, 4), squeeze=False)
     ax = axes[0, 0]

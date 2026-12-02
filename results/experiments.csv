@@ -1,7 +1,7 @@
 date,experiment,owner,change,period,n_seeds,portfolio_return_mean,portfolio_return_std,excess_return_mean,excess_return_std,max_drawdown_mean,max_drawdown_std,n_trades_mean,n_trades_std
 2026-11-29 00:40,ref-random,A,Random position every hour,validation,3,-0.1744,0.0341,-0.1318,0.0341,0.2358,0.018,1173.6667,9.0561
 2026-11-29 00:40,ref-buy-hold,A,Always long (position 1),validation,3,-0.0427,0.0,-0.0001,0.0,0.1182,0.0,0.8,0.0
-2026-11-29 00:44,A0-baseline,A,"Double DQN, TD3 settings, 30 episodes",validation,3,-0.0931,0.0646,-0.0505,0.0646,0.1784,0.0267,413.4,387.4805
+2026-11-29 00:44,A0-baseline,A,"Double DQN, standard settings, 30 episodes",validation,3,-0.0931,0.0646,-0.0505,0.0646,0.1784,0.0267,413.4,387.4805
 2026-11-29 00:48,A1-dqn,A,Plain DQN instead of Double DQN,validation,3,-0.1275,0.0942,-0.0848,0.0942,0.2221,0.0393,765.8,509.2677
 2026-11-29 00:52,A2-gamma-0.9,A,Discount factor gamma 0.99 -> 0.9,validation,3,-0.0578,0.0257,-0.0152,0.0257,0.1182,0.0063,207.7333,178.3043
 2026-11-29 00:55,A3-target-2000,A,"Target network copied every 2,000 updates instead of 250",validation,3,-0.0999,0.0872,-0.0573,0.0872,0.1709,0.0962,605.4,740.8307

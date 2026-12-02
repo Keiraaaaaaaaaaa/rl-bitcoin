@@ -22,7 +22,7 @@ const DATA = {
    "dd": 0.1784,
    "trades": 413.4,
    "ret": -0.0931,
-   "change": "Double DQN, TD3 settings, 30 episodes"
+   "change": "Double DQN, standard settings, 30 episodes"
   },
   "A1-dqn": {
    "excess": -0.0848,

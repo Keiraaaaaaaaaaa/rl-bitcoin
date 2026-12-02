@@ -5,7 +5,7 @@ Read this whole file first, then `README.md`, then the end of `A_agent.ipynb` (s
 
 ## 1. The project in one paragraph
 
-Train a deep RL agent (an algorithm from the course) to trade BTC/USDT hourly in Gym Trading Env, then improve it with motivated experiments.
+Train a deep RL agent to trade BTC/USDT hourly in Gym Trading Env, then improve it with motivated experiments.
 The instructions are in `Project_Instruction_New_Class.ipynb`. Grading: implementation 25%, **optimisation 50%** (analysis, motivated changes, systematic comparison with the baseline, explaining what worked and what did not), presentation 25%. The top 3 teams on the evaluation results get a 10% bonus.
 **Deadline: presentation on 3 December 2026** (last class session), 10 minutes + Q&A. Code and `evaluation_results.csv` must be uploaded **before** the presentation. No written report.
 
@@ -31,7 +31,7 @@ B works in a new notebook, **`B_data_reward.ipynb`**. B presents, in the 10-minu
 4. **Write conclusions only from the numbers the notebook actually printed.** Never invent or round results favourably. A failed experiment, explained, earns points.
 5. **Do not edit `A_agent.ipynb` or `dqn_agent.py`** (A owns them). `common.py` is shared: change it only if really needed, and tell A. New helper code goes in `B_data_reward.ipynb`.
 6. **Commit messages carry no AI attribution** (no "Co-Authored-By: Claude" line). Commit and push only when B asks.
-7. Explain every choice in plain words in markdown cells, like `A_agent.ipynb` does: what we observed, what we change, why (link to the course when possible), result, conclusion.
+7. Explain every choice in plain words in markdown cells, like `A_agent.ipynb` does: what we observed, what we change, why, result, conclusion.
 
 ## 4. Setup
 
@@ -54,7 +54,7 @@ Validation period, 3 seeds, each agent averaged over the 5 starting positions:
 | --- | --- | --- | --- |
 | Buy & hold | 0.0% | 1 | 11.8% |
 | Random | -13.2% ± 3.4% | ~1,174 | 23.6% |
-| A0 baseline: Double DQN, TD3 settings | -5.0% ± 6.5% | ~413 | 17.8% |
+| A0 baseline: Double DQN, standard settings | -5.0% ± 6.5% | ~413 | 17.8% |
 | A1 plain DQN | -8.5% ± 9.4% | ~766 | 22.2% |
 | **A2 Double DQN, gamma 0.9 — current reference** | **-1.5% ± 2.6%** | **~208** | **11.8%** |
 | A3 target network copied every 2,000 updates | -5.7% ± 8.7% | ~605 | 17.1% |
@@ -78,7 +78,7 @@ Measurement note: with a single random starting position, the same agent's score
 - `evaluate_agent(...)`: the instructions' official evaluation, copied unchanged. Use it only at step 7.
 
 `dqn_agent.py`:
-- `DoubleDQNAgent`, `DQNAgent` (TD3 code, adaptations marked `CHANGE vs TD3`), each with `choose_action_eval(state)`, `save_model(path)`, `load_model(path)`, and `q_network`.
+- `DoubleDQNAgent`, `DQNAgent` (adaptations to trading marked `CHANGE`), each with `choose_action_eval(state)`, `save_model(path)`, `load_model(path)`, and `q_network`.
 - `train_agent(AgentClass, env, episodes=..., explore_fraction=..., val_env=None, verbose=True, **agent_settings)` → `(agent, history)`; `history` has one value per episode for `train_reward`, `loss`, `epsilon`, `val_return`, `val_excess`, `val_trades`.
 
 Template for one experiment (current reference = A2):
