@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>It learned the trend, not when to trade · Double DQN on Bitcoin</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="deck">
+
+<!-- 01 · cover · 3D coin -->
+<section class="slide" data-section="Introduction">
+  <canvas class="scene" id="sc-cover" width="1920" height="1080"></canvas>
+  <p class="eyebrow" data-anim="rise" style="--i:0;left:120px;top:120px;z-index:2">Double DQN · hourly BTC/USDT · Gym Trading Env</p>
+  <h1 data-anim="rise" style="--i:1;left:120px;top:190px;width:1080px;z-index:2">It learned the trend, <span class="hl">not when to trade</span></h1>
+  <p class="lede" data-anim="rise" style="--i:2;left:120px;top:450px;z-index:2">How we built a trading agent from the course, made it steadier, and why it still failed the test month.</p>
+  <div class="keys" data-anim="rise" style="--i:3;left:120px;top:700px;z-index:2">
+    <div class="big"><b data-k="n_exp"></b><span>experiments, each on 3 seeds</span></div>
+    <div><b data-k="hours"></b><span>hourly candles to learn from</span></div>
+    <div><b>5</b><span>positions, from short to 2× leverage</span></div>
+  </div>
+  <div class="foot"><span>Keira Chang · Brian Ooi · M1 Deep Reinforcement Learning · 3 December 2026</span><span>01 / 11</span></div>
+</section>
+
+<!-- 02 · method -->
+<section class="slide" data-section="Setup">
+  <h2 data-anim="rise" style="--i:1;left:120px;top:112px;width:1560px;z-index:2">One change at a time, three seeds, <span class="hl">one look at the test month</span></h2>
+  <svg data-anim="fade" style="--i:2;left:120px;top:330px;z-index:2" width="1680" height="270" viewBox="0 0 1680 270" id="c2"></svg>
+  <div class="defs" data-anim="rise" style="--i:3;left:120px;top:650px;width:1680px;z-index:2">
+    <b>Excess return</b><span>The agent’s return minus Bitcoin’s over the same period. Buy &amp; hold scores 0.</span>
+    <b>Score of a setting</b><span>Mean over 3 seeds × 5 starting positions, on validation only.</span>
+    <b>Promotion rule</b><span>Fixed in advance: a better mean, with spread and drawdown at most 2 points worse.</span>
+  </div>
+  <div class="foot"><span>common.py · periods fixed by the instructions</span><span>02 / 11</span></div>
+</section>
+
+<!-- 03 · why Double DQN · 3D coin, low camera -->
+<section class="slide" data-section="Setup">
+  <canvas class="scene" id="sc-why" width="1920" height="1080"></canvas>
+  <h2 data-anim="rise" style="--i:1;left:120px;top:140px;width:1000px;font-size:70px;z-index:2">Five positions, one noisy year: <span class="hl">a job for Double DQN</span></h2>
+  <div class="reasons" data-anim="rise" style="--i:2;left:120px;top:440px;width:900px;z-index:2">
+    <b>5 actions</b><span>A Q-network gives one value per position and picks the highest.</span>
+    <b>1 year</b><span>The replay buffer reuses each hour many times; PPO or A2C would discard it.</span>
+    <b>Noise</b><span>Double DQN curbs overestimation: the online net picks, the target net rates.</span>
+  </div>
+  <p data-anim="rise" style="--i:3;left:120px;top:880px;width:900px;font-size:24px;color:var(--mut);z-index:2">Code from the course’s TD3 solution; each change for trading is marked “CHANGE vs TD3” in dqn_agent.py.</p>
+  <div class="foot"><span>dqn_agent.py · A_agent.ipynb, section 2.1</span><span>03 / 11</span></div>
+</section>
+
+<!-- 04 · baseline · bars, figure left -->
+<section class="slide" data-section="Baseline">
+  <h2 data-anim="rise" style="--i:1;left:120px;top:112px;width:1560px;z-index:2">The baseline beats chance but <span class="hl">loses to holding Bitcoin</span></h2>
+  <svg data-anim="fade" style="--i:2;left:120px;top:330px;z-index:2" width="1080" height="600" viewBox="0 0 1080 600" id="c4"></svg>
+  <div class="col" data-anim="rise" style="--i:3;left:1290px;top:330px;width:510px;z-index:2">
+    <div class="hero" data-k="a0"></div>
+    <p>points of excess return for the baseline (A0), mean of 3 seeds on validation.</p>
+    <div class="kv"><span>Spread across seeds</span><b data-k="a0std"></b></div>
+    <div class="kv"><span>Trades, vs buy &amp; hold</span><b><span data-k="a0trades"></span> vs <span data-k="bhtrades"></span></b></div>
+    <div class="kv"><span>Drawdown, vs buy &amp; hold</span><b><span data-k="a0dd"></span> vs <span data-k="bhdd"></span></b></div>
+  </div>
+  <div class="foot"><span>results/experiments.csv · validation, 17 Jun – 17 Aug 2026</span><span>04 / 11</span></div>
+</section>
+
+<!-- 05 · positions · hero left, figure right -->
+<section class="slide light" data-section="Baseline">
+  <h2 data-anim="rise" style="--i:1;left:120px;top:112px;width:1560px;z-index:2">Each seed <span class="hl">bets on one direction</span>, and the seed picks it</h2>
+  <div class="col" data-anim="rise" style="--i:2;left:120px;top:330px;width:520px;z-index:2">
+    <div class="hero" style="font-size:150px" data-k="p23short"></div>
+    <p>of validation hours spent short by seed 23. Same settings, seed 24: long <span data-k="p24long"></span> of the time.</p>
+    <div class="kv"><span>Link with the price</span><b>none visible</b></div>
+    <div class="kv"><span>Diagnosis</span><b>a bias, not timing</b></div>
+  </div>
+  <svg data-anim="fade" style="--i:3;left:760px;top:350px;z-index:2" width="1040" height="560" viewBox="0 0 1040 560" id="c5"></svg>
+  <div class="foot"><span>models/A0-baseline_seed*.pth · validation, episode starting out of the market</span><span>05 / 11</span></div>
+</section>
+
+<!-- 06 · agent experiments · dots per seed, figure left -->
+<section class="slide" data-section="Experiments">
+  <h2 data-anim="rise" style="--i:1;left:120px;top:112px;width:1560px;z-index:2">A shorter horizon was <span class="hl">the only agent change that helped</span></h2>
+  <svg data-anim="fade" style="--i:2;left:120px;top:330px;z-index:2" width="1080" height="600" viewBox="0 0 1080 600" id="c6"></svg>
+  <div class="col" data-anim="rise" style="--i:3;left:1290px;top:330px;width:510px;z-index:2">
+    <div class="hero" data-k="a2"></div>
+    <p>points with gamma 0.9 instead of 0.99 (A2): each target sums about 10 noisy hours, not 100.</p>
+    <div class="kv"><span>Spread across seeds</span><b><span data-k="a0std"></span> → <span data-k="a2std"></span></b></div>
+    <div class="kv"><span>Trades</span><b><span data-k="a0trades"></span> → <span data-k="a2trades"></span></b></div>
+    <div class="kv"><span>Plain DQN instead (A1)</span><b data-k="a1"></b></div>
+  </div>
+  <div class="foot"><span>results/experiments.csv · models/A*_seed*.pth · one dot per seed</span><span>06 / 11</span></div>
+</section>
+
+<!-- 07 · data and reward experiments · column left, bars right -->
+<section class="slide light" data-section="Experiments">
+  <h2 data-anim="rise" style="--i:1;left:120px;top:112px;width:1560px;z-index:2">Trading less helped; <span class="hl">more inputs did not survive</span></h2>
+  <div class="col" data-anim="rise" style="--i:2;left:120px;top:330px;width:520px;z-index:2">
+    <div class="hero" data-k="b4trades"></div>
+    <p>trades with a penalty on position changes (B4), against <span data-k="a2trades"></span> for the reference, with a slightly better return.</p>
+    <div class="kv"><span>B4 max drawdown</span><b><span data-k="a2dd"></span> → <span data-k="b4dd"></span></b></div>
+    <div class="kv"><span>B3 trend inputs: trades</span><b data-k="b3trades"></b></div>
+    <div class="kv"><span>B6 = B3 + B4</span><b data-k="b6"></b></div>
+  </div>
+  <svg data-anim="fade" style="--i:3;left:760px;top:330px;z-index:2" width="1040" height="600" viewBox="0 0 1040 600" id="c7"></svg>
+  <div class="foot"><span>results/experiments.csv · validation, mean of 3 seeds</span><span>07 / 11</span></div>
+</section>
+
+<!-- 08 · progression · full-width columns -->
+<section class="slide" data-section="Experiments">
+  <h2 data-anim="rise" style="--i:1;left:120px;top:112px;width:1560px;z-index:2">Every kept change made the agent <span class="hl">steadier on validation</span></h2>
+  <svg data-anim="fade" style="--i:2;left:120px;top:300px;z-index:2" width="1680" height="640" viewBox="0 0 1680 640" id="c8"></svg>
+  <div class="foot"><span>results/experiments.csv · B5 is a single ensemble, no spread across seeds</span><span>08 / 11</span></div>
+</section>
+
+<!-- 09 · market per period · line left, column right -->
+<section class="slide light" data-section="Result">
+  <h2 data-anim="rise" style="--i:1;left:120px;top:112px;width:1560px;z-index:2">It learned on a falling year, then met <span class="hl">a <span data-k="evalchg_abs"></span> rally</span></h2>
+  <svg data-anim="fade" style="--i:2;left:120px;top:330px;z-index:2" width="1080" height="600" viewBox="0 0 1080 600" id="c9"></svg>
+  <div class="col" data-anim="rise" style="--i:3;left:1290px;top:330px;width:510px;z-index:2">
+    <div class="hero"><span data-k="mdown"></span><span style="color:var(--mut);font-size:64px"> / <span data-k="mtotal"></span></span></div>
+    <p>months in which Bitcoin fell, in the year the final agent learned from.</p>
+    <div class="kv"><span>Train + validation</span><b data-k="tfchg"></b></div>
+    <div class="kv"><span>Validation: short costs little</span><b data-k="valchg"></b></div>
+    <div class="kv"><span>Test month</span><b data-k="evalchg"></b></div>
+  </div>
+  <div class="foot"><span>Binance BTC/USDT hourly closes (daily points shown) · common.load_data</span><span>09 / 11</span></div>
+</section>
+
+<!-- 10 · official result · hero and dumbbell -->
+<section class="slide" data-section="Result">
+  <h2 data-anim="rise" style="--i:1;left:120px;top:112px;width:1560px;z-index:2">On the test month the agent <span class="hl">stayed short</span> while Bitcoin rose</h2>
+  <div data-anim="rise" style="--i:2;left:120px;top:300px;z-index:2">
+    <div class="hero" style="font-size:210px" data-k="evagent"></div>
+    <p style="font-size:29px;color:var(--ink2);margin-top:16px">our agent, mean of <span data-k="evep"></span> episodes (<span data-k="evrange"></span>)</p>
+  </div>
+  <div data-anim="rise" style="--i:3;left:1000px;top:330px;width:800px;z-index:2" class="col">
+    <div style="font-weight:800;font-size:96px;letter-spacing:-.03em;line-height:1;color:var(--ink2)" data-k="evmarket"></div>
+    <p style="margin-bottom:22px">Bitcoin over the same month, 17 Aug – 17 Sep 2026</p>
+    <div class="kv"><span>Hours spent short</span><b data-k="evshort"></b></div>
+    <div class="kv"><span>Position changes in <span data-k="evsteps"></span> hours</span><b data-k="evchanges"></b></div>
+  </div>
+  <svg data-anim="fade" style="--i:4;left:120px;top:720px;z-index:2" width="1680" height="220" viewBox="0 0 1680 220" id="c10"></svg>
+  <div class="foot"><span>eval/evaluation_results.csv · eval/render_logs (episode 1)</span><span>10 / 11</span></div>
+</section>
+
+<!-- 11 · closing · 3D coins -->
+<section class="slide" data-section="Lessons">
+  <canvas class="scene" id="sc-close" width="1920" height="1080"></canvas>
+  <h1 data-anim="rise" style="--i:1;left:120px;top:150px;width:1180px;font-size:84px;z-index:2">Check what it bets on, <span class="hl">not only what it earns</span></h1>
+  <p class="lede" data-anim="rise" style="--i:2;left:120px;top:440px;z-index:2">We could have seen it in our own data: add the time spent in each direction to the promotion rule, and validate on a period with a rise and a fall.</p>
+  <div class="keys" data-anim="rise" style="--i:3;left:120px;top:730px;z-index:2">
+    <div class="big"><b data-k="evexcess"></b><span>points against Bitcoin on the test month</span></div>
+    <div><b data-k="b5"></b><span>points on validation, same agent</span></div>
+    <div><b data-k="evshort"></b><span>of test hours spent short</span></div>
+  </div>
+  <div class="foot"><span>Keira Chang · Brian Ooi · code and results: rl-bitcoin repository</span><span>11 / 11</span></div>
+</section>
+
+<!-- 12 · appendix -->
+<section class="slide" data-section="Appendix">
+  <h2 data-anim="rise" style="--i:1;left:120px;top:112px;width:1560px;font-size:52px;z-index:2">Appendix: every experiment on the validation period, <span class="hl">kept ones in orange</span></h2>
+  <table class="app" data-anim="fade" style="--i:2;left:120px;top:250px;z-index:2" id="t12"></table>
+  <div class="foot"><span>results/experiments.csv · mean ± std over 3 seeds, 5 starting positions each</span><span>Appendix</span></div>
+</section>
+
+<script src="three.min.js"></script>
+<script src="data.js"></script>
+<script>
+// ---------- Numbers: every value comes from data.js (built by make_data.py) ----------
+const L=DATA.log, MINUS='−';
+const sgn=(v,d)=>(v<0?MINUS:'+')+Math.abs(v).toFixed(d);
+const pts=(x,d=2)=>sgn(x*100,d);                      // excess return in points
+const pct=(x,d=1)=>sgn(x*100,d)+'%';                  // signed percentage
+const share=(x,d=0)=>(x*100).toFixed(d)+'%';          // unsigned percentage
+const int=x=>Math.round(x).toLocaleString('en-US');
+const P=DATA.periods, E=DATA.eval, POS=DATA.positions_a0;
+const K={
+  n_exp:Object.keys(L).filter(k=>!k.startsWith('ref-')&&!k.startsWith('B0')).length,
+  hours:int(P.train_full.hours),
+  a0:pts(L['A0-baseline'].excess), a0std:'±'+(L['A0-baseline'].std*100).toFixed(2), a0trades:int(L['A0-baseline'].trades),
+  a0dd:share(L['A0-baseline'].dd,1), bhtrades:int(L['ref-buy-hold'].trades), bhdd:share(L['ref-buy-hold'].dd,1),
+  p23short:share(POS['23']['-1']), p24long:share(POS['24']['1']),
+  a1:pts(L['A1-dqn'].excess), a2:pts(L['A2-gamma-0.9'].excess), a2std:'±'+(L['A2-gamma-0.9'].std*100).toFixed(2),
+  a2trades:int(L['A2-gamma-0.9'].trades), a2dd:share(L['A2-gamma-0.9'].dd,1),
+  b3trades:int(L['B3-long-window-features'].trades), b4trades:int(L['B4-trade-penalty'].trades), b4dd:share(L['B4-trade-penalty'].dd,1),
+  b6:pts(L['B6-long-features-plus-trade-penalty'].excess), b5:pts(L['B5-ensemble'].excess),
+  mdown:DATA.months_down, mtotal:DATA.months_total, tfchg:pct(P.train_full.change), valchg:pct(P.validation.change),
+  evalchg:pct(P.evaluation.change), evalchg_abs:share(P.evaluation.change),
+  evagent:pct(E.agent), evmarket:pct(E.market), evep:E.episodes, evrange:'from '+pct(E.agent_min)+' to '+pct(E.agent_max),
+  evshort:share(E.short_share,1), evchanges:E.changes, evsteps:E.steps, evexcess:pts(E.excess,1),
+};
+document.querySelectorAll('[data-k]').forEach(el=>el.textContent=K[el.dataset.k]);
+
+// ---------- Charts ----------
+const pal=id=>{const s=getComputedStyle(document.getElementById(id)),v=n=>s.getPropertyValue('--'+n).trim();
+  return {ink:v('ink'),ink2:v('ink2'),mut:v('mut'),grid:v('grid'),gray:v('gray'),gray2:v('gray2'),hl:v('mark'),short:v('short'),long:v('long'),ring:v('ring')};};
+const svg=(id,html)=>{const el=document.getElementById(id); if(el) el.innerHTML=html;};
+const T=(x,y,s,st='',a='start')=>`<text x="${x}" y="${y}" text-anchor="${a}" style="${st}">${s}</text>`;
+
+// 02 · timeline of the periods
+(()=>{const C=pal('c2'); const parts=[['train','Train','learning',C.gray2],['validation','Validation','comparing experiments',C.gray],['evaluation','Test month','used once',C.hl]];
+  const tot=parts.reduce((s,[k])=>s+P[k].hours,0); let x=0, h='';
+  const sh=k=>(P[k].start.slice(-4)===P[k].end.slice(-4)?P[k].start.slice(0,6):P[k].start)+' – '+P[k].end;
+  parts.forEach(([k,name,use,col],i)=>{const w=P[k].hours/tot*1680, last=i===2, xa=last?1680:x+2, an=last?'end':'start';
+    h+=`<rect x="${x+2}" y="70" width="${w-4}" height="46" fill="${col}"><title>${name}: ${P[k].start} – ${P[k].end}</title></rect>`;
+    h+=T(xa,40,name,`fill:${C.ink};font-weight:700;font-size:26px`,an);
+    h+=T(xa,last?186:154,sh(k),`fill:${C.ink2};font-size:22px`,an);
+    if(i!==1) h+=T(xa,last?154:186,use,`fill:${last?C.hl:C.mut};font-size:22px;font-weight:${last?700:400}`,an);
+    x+=w;});
+  const wf=(P.train.hours+P.validation.hours)/tot*1680;
+  h+=`<path d="M2 214 v10 h${wf-4} v-10" fill="none" stroke="${C.mut}" stroke-width="1.5"/>`;
+  h+=T(2,256,'train + validation: the final agent is retrained on this whole year',`fill:${C.mut};font-size:22px`);
+  svg('c2',h);
+})();
+
+// horizontal bars around a zero line: rows [label, value, colour, bold]
+function hbars(id,rows,lo,hi,x0,x1,top,step,bh,ticks){
+  const C=pal(id), X=v=>x0+(v*100-lo)/(hi-lo)*(x1-x0), z=X(0); let h='';
+  ticks.forEach(t=>{h+=`<line x1="${X(t/100)}" y1="${top-30}" x2="${X(t/100)}" y2="${top+rows.length*step-20}" stroke="${C.grid}"/>`+
+    T(X(t/100),top+rows.length*step+14,(t>0?'+':t<0?MINUS:'')+Math.abs(t),`fill:${C.mut};font-size:20px`,'middle');});
+  rows.forEach(([lab,v,col,bold],i)=>{const y=top+i*step, a=X(Math.min(v,0)), b=X(Math.max(v,0)), w=Math.max(b-a,4);
+    h+=T(x0-24,y+bh/2+8,lab,bold?`fill:${C.ink};font-weight:700`:'','end');
+    h+=`<rect x="${v<0?a:z}" y="${y}" width="${w}" height="${bh}" fill="${col}"><title>${lab}: ${pts(v)} points</title></rect>`;
+    h+=v<0?T(a-12,y+bh/2+8,pts(v),`fill:${bold?C.ink:C.ink2};font-weight:${bold?700:400}`,'end')
+          :T(z+w+12,y+bh/2+8,pts(v),`fill:${bold?C.ink:C.ink2};font-weight:${bold?700:400}`);});
+  h+=`<line x1="${z}" y1="${top-30}" x2="${z}" y2="${top+rows.length*step-20}" stroke="${C.ink}" stroke-width="2"/>`;
+  return h;
+}
+// 04 · baseline vs references
+(()=>{const C=pal('c4'); svg('c4',hbars('c4',[['Buy & hold',L['ref-buy-hold'].excess,C.ink2,false],['Baseline (A0)',L['A0-baseline'].excess,C.hl,true],
+  ['Random agent',L['ref-random'].excess,C.gray,false]],-16,3,330,1040,70,160,76,[-15,-10,-5,0])
+  +T(1040,560,'excess return over Bitcoin, points',`fill:${C.mut};font-size:20px`,'end'));})();
+
+// 05 · share of hours in each position, per seed
+(()=>{const C=pal('c5'); const segs=[['-1','short',C.short],['0','out',C.gray2],['0.5','long 0.5',C.gray],['1','long',C.long],['2','long 2×','#2f6fb8']];
+  let h='', lx=130;
+  segs.forEach(([k,lab,col])=>{h+=`<rect x="${lx}" y="6" width="22" height="22" fill="${col}"/>`+T(lx+32,26,lab,`fill:${C.ink2};font-size:22px`); lx+=lab.length*12+90;});
+  ['23','24','25'].forEach((s,i)=>{const y=90+i*150; let x=130;
+    h+=T(110,y+58,'Seed '+s,`fill:${C.ink};font-weight:700`,'end');
+    segs.forEach(([k,lab,col])=>{const w=POS[s][k]*890; if(w<=0) return;
+      h+=`<rect x="${x}" y="${y}" width="${Math.max(w-2,1)}" height="96" fill="${col}"><title>Seed ${s}, ${lab}: ${share(POS[s][k],1)}</title></rect>`;
+      if(w>110) h+=T(x+16,y+60,`${lab} ${share(POS[s][k])}`,`fill:#161b26;font-weight:700;font-size:24px`);
+      x+=w;});});
+  h+=T(130,545,'share of validation hours in each position',`fill:${C.mut};font-size:20px`);
+  svg('c5',h);})();
+
+// 06 · agent experiments, one dot per seed
+(()=>{const C=pal('c6'); const rows=[['A0-baseline','Baseline'],['A1-dqn','Plain DQN'],['A2-gamma-0.9','Gamma 0.9'],['A3-target-2000','Target copied /2,000']];
+  const lo=-20,hi=10,x0=330,x1=1040,X=v=>x0+(v-lo)/(hi-lo)*(x1-x0); let h='';
+  [-20,-10,0,10].forEach(t=>{h+=`<line x1="${X(t)}" y1="30" x2="${X(t)}" y2="520" stroke="${C.grid}"/>`+T(X(t),552,(t>0?'+':t<0?MINUS:'')+Math.abs(t),`fill:${C.mut};font-size:20px`,'middle');});
+  h+=`<line x1="${X(0)}" y1="30" x2="${X(0)}" y2="520" stroke="${C.ink}" stroke-width="2"/>`+T(X(0)+10,30,'buy & hold',`fill:${C.mut};font-size:20px`);
+  rows.forEach(([k,lab],i)=>{const y=100+i*120, kept=k==='A2-gamma-0.9', m=L[k].excess;
+    h+=T(x0-28,y+8,lab,kept?`fill:${C.ink};font-weight:700`:'','end');
+    h+=`<line x1="${X(-20)}" y1="${y}" x2="${X(10)}" y2="${y}" stroke="${C.grid}"/>`;
+    DATA.seeds[k].forEach((v,j)=>{h+=`<circle cx="${X(v*100)}" cy="${y}" r="13" fill="${kept?C.hl:C.gray}" stroke="${C.ring}" stroke-width="2"><title>${lab}, seed ${23+j}: ${pts(v)} points</title></circle>`;});
+    h+=`<line x1="${X(m*100)}" y1="${y-30}" x2="${X(m*100)}" y2="${y+30}" stroke="${C.ink}" stroke-width="4"><title>${lab}, mean: ${pts(m)}</title></line>`;
+    h+=T(X(m*100),y-40,pts(m),`fill:${kept?C.ink:C.ink2};font-size:22px;font-weight:${kept?700:400}`,'middle');});
+  h+=T(1040,590,'excess return over Bitcoin, points · bar = mean of 3 seeds',`fill:${C.mut};font-size:20px`,'end');
+  svg('c6',h);})();
+
+// 07 · data and reward experiments, sorted
+(()=>{const C=pal('c7'); const rows=[['B3-long-window-features','B3 trend inputs'],['B4-trade-penalty','B4 trade penalty'],['A2-gamma-0.9','Reference (A2)'],
+   ['B2-normalised-features','B2 normalised inputs'],['B1-reward-x100','B1 reward ×100'],['B6-long-features-plus-trade-penalty','B6 = B3 + B4']]
+   .map(([k,lab])=>[lab,L[k].excess*100,k==='B4-trade-penalty'?C.hl:k==='A2-gamma-0.9'?C.ink2:C.gray,k==='B4-trade-penalty']);
+  svg('c7',hbars('c7',rows.map(r=>[r[0],r[1]/100,r[2],r[3]]),-24,8,310,1000,40,84,52,[-20,-10,0])
+    +T(1000,590,'excess return over Bitcoin, points',`fill:${C.mut};font-size:20px`,'end'));})();
+
+// 08 · progression of the kept changes
+(()=>{const C=pal('c8'); const steps=[['A0-baseline','Baseline','A0'],['A2-gamma-0.9','Gamma 0.9','A2'],['B4-trade-penalty','Trade penalty','B4'],['B5-ensemble','Ensemble of 3 seeds','B5 · final']];
+  const lo=-6,hi=3,Y=v=>40+(hi-v)/(hi-lo)*380, z=Y(0); let h='';
+  [-6,-3,0,3].forEach(t=>{h+=`<line x1="80" y1="${Y(t)}" x2="1680" y2="${Y(t)}" stroke="${t===0?C.ink:C.grid}" stroke-width="${t===0?2:1}"/>`+
+    T(60,Y(t)+7,(t>0?'+':t<0?MINUS:'')+Math.abs(t),`fill:${C.mut};font-size:20px`,'end');});
+  h+=T(92,Y(0)-12,'buy & hold',`fill:${C.mut};font-size:20px`);
+  steps.forEach(([k,lab,code],i)=>{const x=240+i*390, v=L[k].excess*100, last=i===3, top=Math.min(Y(v),z), ht=Math.max(Math.abs(Y(v)-z),4);
+    if(i>0) h+=`<path d="M${x-250} ${Y(L[steps[i-1][0]].excess*100)} L${x-40} ${Y(v)}" stroke="${C.mut}" stroke-width="1.5" stroke-dasharray="6 8" fill="none"/>`;
+    h+=`<rect x="${x}" y="${top}" width="200" height="${ht}" fill="${last?C.hl:C.gray}"><title>${lab}: ${pts(v/100)} points</title></rect>`;
+    h+=v>=0?T(x+100,top-18,pts(v/100),`fill:${C.ink};font-weight:800;font-size:${last?72:40}px`,'middle')
+           :T(x+100,top+ht+46,pts(v/100),`fill:${C.ink2};font-weight:700;font-size:40px`,'middle');
+    h+=T(x+100,520,`${code} · ${lab}`,`fill:${last?C.ink:C.ink2};font-weight:${last?700:500};font-size:24px`,'middle');
+    h+=T(x+100,560,`${int(L[k].trades)} trades · ${share(L[k].dd,1)} max drawdown`,`fill:${C.mut};font-size:21px`,'middle');});
+  h+=T(1680,620,'excess return over Bitcoin on validation, points',`fill:${C.mut};font-size:20px`,'end');
+  svg('c8',h);})();
+
+// 09 · BTC price in each period
+(()=>{const C=pal('c9'); const parts=[['train','Train',C.gray],['validation','Validation',C.ink2],['evaluation','Test month',C.hl]];
+  const n=parts.reduce((s,[k])=>s+P[k].daily.length,0), lo=55000, hi=135000, x0=90, x1=1060, Y=v=>40+(hi-v)/(hi-lo)*480;
+  let h='', i0=0; const X=i=>x0+i/(n-1)*(x1-x0);
+  [60000,80000,100000,120000].forEach(t=>{h+=`<line x1="${x0}" y1="${Y(t)}" x2="${x1}" y2="${Y(t)}" stroke="${C.grid}"/>`+T(x0-12,Y(t)+7,(t/1000)+'k',`fill:${C.mut};font-size:20px`,'end');});
+  let prev=null;
+  parts.forEach(([k,lab,col])=>{const d=P[k].daily, xs=d.map((v,j)=>X(i0+j));
+    h+=`<rect x="${xs[0]}" y="30" width="${xs[xs.length-1]-xs[0]}" height="500" fill="${col}" opacity=".07"/>`;
+    const pts_=(prev?[prev]:[]).concat(d.map((v,j)=>`${xs[j].toFixed(1)},${Y(v).toFixed(1)}`));
+    h+=`<polyline points="${pts_.join(' ')}" fill="none" stroke="${col}" stroke-width="${k==='evaluation'?4:3}" stroke-linejoin="round"/>`;
+    prev=pts_[pts_.length-1];
+    const xe=xs[xs.length-1], lab2=`${lab} ${pct(P[k].change)}`, st=`fill:${k==='evaluation'?C.ink:C.ink2};font-weight:700;font-size:24px`;
+    if(k==='train') h+=T(xs[0]+16,566,lab2,st);
+    else h+=T(xe-4,k==='validation'?566:20,lab2,st,'end');
+    i0+=d.length;});
+  svg('c9',h);})();
+
+// 10 · agent vs Bitcoin on the test month
+(()=>{const C=pal('c10'); const lo=-20,hi=25,x0=40,x1=1640,X=v=>x0+(v-lo)/(hi-lo)*(x1-x0), a=E.agent*100, m=E.market*100; let h='';
+  [-20,-10,0,10,20].forEach(t=>{h+=`<line x1="${X(t)}" y1="92" x2="${X(t)}" y2="150" stroke="${t===0?C.mut:C.grid}"/>`+T(X(t),190,(t>0?'+':t<0?MINUS:'')+Math.abs(t)+'%',`fill:${C.mut};font-size:20px`,'middle');});
+  h+=`<line x1="${X(a)}" y1="105" x2="${X(m)}" y2="105" stroke="${C.mut}" stroke-width="3"/>`;
+  h+=`<circle cx="${X(a)}" cy="105" r="18" fill="${C.hl}"><title>Agent: ${pct(E.agent)}</title></circle><circle cx="${X(m)}" cy="105" r="18" fill="${C.ink2}"><title>Bitcoin: ${pct(E.market)}</title></circle>`;
+  h+=T((X(a)+X(m))/2+120,76,`${pts(E.excess,1)} points`,`fill:${C.ink};font-weight:700;font-size:28px`,'middle');
+  h+=T(X(a),40,'agent',`fill:${C.ink2};font-size:22px`,'middle')+T(X(m),40,'Bitcoin',`fill:${C.ink2};font-size:22px`,'middle');
+  svg('c10',h);})();
+
+// 12 · appendix table
+(()=>{const rows=[['ref-random','Random','Random position every hour'],['ref-buy-hold','Buy & hold','Always long'],
+  ['A0-baseline','A0','Double DQN, course settings'],['A1-dqn','A1','Plain DQN'],['A2-gamma-0.9','A2','Gamma 0.99 → 0.9'],['A3-target-2000','A3','Target copied every 2,000 updates'],
+  ['B1-reward-x100','B1','Reward × 100'],['B2-normalised-features','B2','Normalised inputs'],['B3-long-window-features','B3','6h/24h/72h returns, 24h volatility'],
+  ['B4-trade-penalty','B4','Penalty 0.0002 per position change'],['B5-ensemble','B5','Mean Q-values of B4’s 3 seeds'],['B6-long-features-plus-trade-penalty','B6','B3 inputs + B4 penalty']];
+  const kept=['A2-gamma-0.9','B4-trade-penalty','B5-ensemble'];
+  let h='<tr><th>Run</th><th>Change</th><th>Excess, pts</th><th>Spread</th><th>Trades</th><th>Max drawdown</th></tr>';
+  rows.forEach(([k,code,ch])=>{const r=L[k]; h+=`<tr class="${kept.includes(k)?'kept':''}"><td>${code}</td><td>${ch}</td><td>${pts(r.excess)}</td><td>${k==='B5-ensemble'?'one agent':'±'+(r.std*100).toFixed(2)}</td><td>${int(r.trades)}</td><td>${share(r.dd,1)}</td></tr>`;});
+  document.getElementById('t12').innerHTML=h;})();
+
+// ---------- Studio 3D: the Bitcoin coin ----------
+const PRINT=location.search.includes('print=1');
+const lin=hex=>new THREE.Color(hex).convertSRGBToLinear();
+let sd=12345; const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
+const CYCLO=0x1c2740;   // matches the slate CSS backdrop
+function envMap(r){
+  const pm=new THREE.PMREMGenerator(r), st=new THREE.Scene();
+  st.add(new THREE.Mesh(new THREE.BoxGeometry(40,40,40),new THREE.MeshBasicMaterial({color:0x0b0d12,side:THREE.BackSide})));
+  const panel=(w,h,col,p)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:col,side:THREE.DoubleSide}));m.position.set(...p);m.lookAt(0,0,0);st.add(m);};
+  panel(14,14,new THREE.Color(2.3,2.1,1.85),[2,12,3]);
+  panel(10,12,new THREE.Color(.6,.6,.62),[-13,2,6]);
+  panel(14,1.6,new THREE.Color(1.2,1.5,2.1),[8,3,-12]);
+  panel(8,8,new THREE.Color(1.1,1.05,1.0),[0,3,14]);
+  return pm.fromScene(st,.04).texture;
+}
+function renderer(canvas,w,h){
+  const r=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,preserveDrawingBuffer:true});
+  r.setPixelRatio(PRINT?1.5:Math.min(devicePixelRatio,2)); r.setSize(w,h,false);
+  r.outputEncoding=THREE.sRGBEncoding; r.toneMapping=THREE.ACESFilmicToneMapping; r.toneMappingExposure=1.0;
+  return r;
+}
+function contactShadow(w,d){
+  const px=128,c=document.createElement('canvas');c.width=c.height=512;const ctx=c.getContext('2d');ctx.translate(256,256);
+  [[.9375,.45,1.3],[.25,.6,1.06],[.046875,.85,1.005]].forEach(([u,a,k])=>{ctx.filter=`blur(${u*px*.5}px)`;ctx.fillStyle=`rgba(0,0,0,${a})`;
+    ctx.beginPath();ctx.ellipse(0,0,w*px*k/2,d*px*k/2,0,0,Math.PI*2);ctx.fill();});
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(4,4),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}));
+  m.rotation.x=-Math.PI/2; return m;
+}
+function studio(canvas,camPos,camTgt,o={}){
+  const r=renderer(canvas,1920,1080), scene=new THREE.Scene();
+  scene.environment=envMap(r);
+  const cam=new THREE.PerspectiveCamera(26,1920/1080,.1,100); cam.position.set(...camPos); cam.lookAt(...camTgt);
+  const F=-1.1,BX=o.bx||3.3,R=5,L_=18,A=Math.PI*R/2;
+  const sw=new THREE.PlaneGeometry(60,40,1,200),pa=sw.attributes.position;
+  for(let i=0;i<pa.count;i++){const s=pa.getY(i)+20;let y,z;
+    if(s<L_){z=12-s;y=F;} else if(s<L_+A){const a=(s-L_)/R;z=12-L_-R*Math.sin(a);y=F+R*(1-Math.cos(a));} else {z=12-L_-R;y=F+R+s-L_-A;}
+    pa.setXYZ(i,pa.getX(i)+BX,y,z);}
+  sw.computeVertexNormals();
+  scene.add(new THREE.Mesh(sw,new THREE.MeshStandardMaterial({color:lin(CYCLO),roughness:1,metalness:0,envMapIntensity:.05})));
+  const key=new THREE.SpotLight(0xffe6c4,o.key||4.2,45,.46,1,1.5); key.position.set(BX+1.2,11,3); key.target.position.set(BX,F,-1);
+  const wall=new THREE.SpotLight(0xffdcb4,1.2,50,.55,1,1); wall.position.set(BX-.5,7,6); wall.target.position.set(BX,1.2,-11);
+  scene.add(key,key.target,wall,wall.target,new THREE.HemisphereLight(0xfff2e2,0x1a2132,.55));
+  if(!o.noHalo){const hc=document.createElement('canvas');hc.width=hc.height=256;const hx=hc.getContext('2d');const g=hx.createRadialGradient(128,128,0,128,128,128);
+    g.addColorStop(0,'rgba(255,200,140,.10)');g.addColorStop(1,'rgba(255,200,140,0)');hx.fillStyle=g;hx.fillRect(0,0,256,256);
+    const halo=new THREE.Mesh(new THREE.PlaneGeometry(8,14),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(hc),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));
+    halo.position.set(BX,4.5,-1.5); scene.add(halo);}
+  const n=240,pos=new Float32Array(n*3);for(let i=0;i<n;i++){const a=rnd()*6.28,rr=Math.sqrt(-2*Math.log(rnd()+1e-6))*.9;
+    pos[i*3]=BX+Math.cos(a)*rr;pos[i*3+1]=F+rnd()*8;pos[i*3+2]=-1+Math.sin(a)*rr;}
+  const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  scene.add(new THREE.Points(dg,new THREE.PointsMaterial({color:0xffd9b0,size:.04,transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false})));
+  return {r,scene,cam,F,BX};
+}
+// Coin face: field, rim ring, milled dots and the ₿ mark, as colour + bump maps
+let FACE=null;
+function faceTextures(){
+  if(FACE) return FACE;
+  const mk=(bg,fg,ring)=>{const c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d');
+    x.fillStyle=bg;x.fillRect(0,0,1024,1024);x.translate(512,512);
+    x.strokeStyle=ring;x.lineWidth=18;x.beginPath();x.arc(0,0,430,0,Math.PI*2);x.stroke();
+    x.fillStyle=ring;for(let i=0;i<72;i++){const a=i/72*Math.PI*2;x.beginPath();x.arc(Math.cos(a)*470,Math.sin(a)*470,7,0,Math.PI*2);x.fill();}
+    x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';x.font='800 600px Archivo';x.rotate(-.24);x.fillText('₿',0,30);
+    const t=new THREE.CanvasTexture(c);t.anisotropy=8;return t;};
+  const col=mk('#c08a2b','#ffd477','#f0bb52'); col.encoding=THREE.sRGBEncoding;
+  FACE={col,bump:mk('#404040','#ffffff','#c8c8c8')}; return FACE;
+}
+const GOLD=()=>new THREE.MeshPhysicalMaterial({color:lin(0xe2a73c),metalness:1,roughness:.3,clearcoat:.35,clearcoatRoughness:.3,envMapIntensity:1.35});
+function makeCoin(){
+  const g=new THREE.Group(), T_=.2;
+  const prof=[[0,0],[.97,0],[1,.02],[1,T_-.02],[.97,T_]].map(([a,b])=>new THREE.Vector2(a,b));
+  g.add(new THREE.Mesh(new THREE.LatheGeometry(prof,96),GOLD()));
+  const {col,bump}=faceTextures();
+  const faceMat=new THREE.MeshPhysicalMaterial({map:col,bumpMap:bump,bumpScale:.035,metalness:1,roughness:.32,clearcoat:.35,clearcoatRoughness:.3,envMapIntensity:1.35});
+  const top=new THREE.Mesh(new THREE.CircleGeometry(.97,96),faceMat); top.rotation.x=-Math.PI/2; top.position.y=T_+.001; g.add(top);
+  const bot=new THREE.Mesh(new THREE.CircleGeometry(.97,96),faceMat); bot.rotation.x=Math.PI/2; bot.position.y=-.001; g.add(bot);
+  return g;
+}
+function place(S,obj,shadow,spin){ S.scene.add(obj); if(shadow) S.scene.add(shadow);
+  const tick=t=>{if(spin) spin(obj,t); S.r.render(S.scene,S.cam); if(!PRINT) requestAnimationFrame(tick);}; tick(0);}
+
+async function init(){
+  await document.fonts.load('800 600px Archivo','₿'); await document.fonts.ready;
+  // Cover: one coin standing on its edge, face towards the camera
+  const c1=document.getElementById('sc-cover');
+  if(c1){const S=studio(c1,[0,2.3,15.5],[0,.6,0]); const coin=makeCoin(); coin.scale.setScalar(1.75);
+    const holder=new THREE.Group(); holder.add(coin); coin.rotation.x=Math.PI/2; coin.position.set(0,1.75,-.17);
+    holder.position.set(S.BX,S.F,0); holder.rotation.y=-.42;
+    const sh=contactShadow(2.6,.55); sh.scale.setScalar(1.4); sh.position.set(S.BX,S.F+.003,.0); sh.rotation.z=.42;
+    place(S,holder,sh,(o,t)=>o.rotation.y=-.42+t*.00009);}
+  // Why: low camera, three coins lying in a short stack
+  const c2=document.getElementById('sc-why');
+  if(c2){const S=studio(c2,[0,1.0,15],[0,.1,0],{noHalo:true,bx:3.6}); const g=new THREE.Group();
+    [[0,0,0,.1],[.06,.205,-.05,1.2],[-.04,.41,.03,2.1],[.03,.615,-.02,.6]].forEach(([dx,y,dz,ry])=>{const c=makeCoin(); c.position.set(dx,y,dz); c.rotation.y=ry; g.add(c);});
+    g.scale.setScalar(1.6); g.position.set(S.BX,S.F,0); g.rotation.z=0;
+    const sh=contactShadow(2.3,2.3); sh.scale.setScalar(1.6); sh.position.set(S.BX,S.F+.003,0);
+    place(S,g,sh,(o,t)=>o.rotation.y=t*.00009);}
+  // Closing: higher camera, a stack and a coin leaning on it
+  const c3=document.getElementById('sc-close');
+  if(c3){const S=studio(c3,[0,3.6,14.5],[0,.3,0],{key:4.6,bx:3.5}); const g=new THREE.Group();
+    for(let i=0;i<7;i++){const c=makeCoin(); c.position.set((rnd()-.5)*.08,i*.205,(rnd()-.5)*.08); c.rotation.y=rnd()*6.28; g.add(c);}
+    const lean=makeCoin(); lean.rotation.set(Math.PI/2-.28,0,0); lean.position.set(-.1,.98,1.32); g.add(lean);
+    g.scale.setScalar(1.35); g.position.set(S.BX,S.F,-.4); g.rotation.y=-.5;
+    const sh=contactShadow(1.75,2.3); sh.scale.setScalar(1.75); sh.position.set(S.BX,S.F+.003,.1); sh.rotation.z=.5;
+    place(S,g,sh,(o,t)=>o.rotation.y=-.5+t*.00009);}
+  document.body.dataset.ready='1';
+}
+init();
+</script>
+</body></html>

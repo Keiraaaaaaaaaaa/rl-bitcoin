@@ -1,0 +1,51 @@
+/* Studio style, lighter slate backdrop, Bitcoin accents. */
+:root{
+  --ink:#f1ece3; --ink2:#cdc7bc; --mut:#a8a296; --line:rgba(241,236,227,.14); --grid:rgba(241,236,227,.10);
+  --gray:#7d8696; --gray2:#5a6479; --mark:#f7931a; --ring:#222b3d;
+  --hl:#f7931a;        /* Bitcoin orange: title keyword and our agent in charts */
+  --short:#e5533d;     /* short position */
+  --long:#5fa8e8;      /* long position */
+  --ease:cubic-bezier(.16,1,.3,1); --f:"Archivo",sans-serif;
+}
+.slide{background:radial-gradient(ellipse 85% 95% at 74% 0%,rgba(247,147,26,.09),transparent 75%),
+  radial-gradient(ellipse 75% 85% at 20% 0%,rgba(140,170,220,.07),transparent 75%),linear-gradient(#151c2b,#0b1018);
+  color:var(--ink);font-family:var(--f);font-variant-numeric:tabular-nums}
+.slide::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;
+  background:radial-gradient(ellipse 120% 100% at 50% 45%,transparent 60%,rgba(6,8,12,.30)),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='.08'/%3E%3C/svg%3E")}
+canvas.scene{inset:0;width:1920px;height:1080px;z-index:0}
+h1{font-weight:820;font-stretch:112%;font-size:100px;line-height:.98;letter-spacing:-.022em;text-wrap:balance}
+h2{font-weight:780;font-stretch:108%;font-size:62px;line-height:1.03;letter-spacing:-.018em;text-wrap:balance}
+.hl{color:var(--hl)}
+.eyebrow{font-size:22px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);font-weight:600}
+.lede{font-size:34px;line-height:1.35;color:var(--ink2);max-width:34ch}
+.keys{display:flex;gap:72px;align-items:flex-end}
+.keys b{display:block;font-weight:800;font-size:64px;letter-spacing:-.03em;line-height:1}
+.keys .big b{font-size:110px;color:var(--hl)}
+.keys span{display:block;font-size:24px;color:var(--mut);margin-top:12px;max-width:240px;line-height:1.3}
+.hero{font-weight:800;font-size:120px;letter-spacing:-.035em;line-height:1;color:var(--hl)}
+.col p{font-size:27px;line-height:1.45;color:var(--ink2);margin:18px 0 28px}
+.kv{display:flex;justify-content:space-between;gap:24px;font-size:24px;padding:16px 0;border-top:1px solid var(--line);color:var(--ink2)}
+.kv b{color:var(--ink);font-weight:700;white-space:nowrap}
+.foot{left:120px;right:120px;bottom:48px;display:flex;justify-content:space-between;font-size:20px;color:var(--mut);z-index:6}
+.reasons{display:grid;grid-template-columns:230px 1fr;column-gap:32px;font-size:29px;line-height:1.35}
+.reasons b{font-weight:800;color:var(--ink);font-size:32px;letter-spacing:-.01em;padding:20px 0;border-top:1px solid var(--line)}
+.reasons span{color:var(--ink2);padding:22px 0;border-top:1px solid var(--line)}
+.defs{display:grid;grid-template-columns:330px 1fr;column-gap:40px;font-size:29px;line-height:1.4}
+.defs b{font-weight:780;color:var(--ink);padding:22px 0;border-top:1px solid var(--line)}
+.defs span{color:var(--ink2);padding:22px 0;border-top:1px solid var(--line)}
+table.app{border-collapse:collapse;font-size:24px;width:1680px}
+table.app th{font-weight:600;color:var(--mut);text-align:right;padding:0 0 14px;font-size:20px;letter-spacing:.06em;text-transform:uppercase}
+table.app th:first-child,table.app td:first-child,table.app td:nth-child(2){text-align:left}
+table.app td{padding:11px 0;border-top:1px solid var(--line);color:var(--ink2);text-align:right}
+table.app td:first-child{color:var(--ink);font-weight:700;width:170px;white-space:nowrap}
+table.app tr.kept td{color:var(--ink)}
+table.app tr.kept td:first-child{color:var(--hl)}
+svg text{font-family:var(--f);fill:var(--ink2);font-size:26px}
+
+/* Light studio slides: one in two data slides, so neighbours never share a backdrop */
+.slide.light{--ink:#1d2433;--ink2:#3a4254;--mut:#666a73;--line:rgba(29,36,51,.16);--grid:rgba(29,36,51,.11);
+  --gray:#878e9a;--gray2:#c3c8d0;--hl:#c86400;--mark:#f7931a;--ring:#ebe6de;
+  background:radial-gradient(ellipse 80% 90% at 74% 0%,rgba(247,147,26,.16),transparent 70%),linear-gradient(#e7e1d7,#d0c8bb)}
+.slide.light::after{background:radial-gradient(ellipse 120% 100% at 50% 45%,transparent 62%,rgba(70,58,44,.16)),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='.06'/%3E%3C/svg%3E")}
